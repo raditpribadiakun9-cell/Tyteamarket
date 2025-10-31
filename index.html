@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌌 Tyeta Market</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #0d0d2b, #000);
+      color: white;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 25px;
+      background: rgba(0, 0, 0, 0.8);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 0 15px cyan;
+    }
+
+    #cartBtn {
+      background: transparent;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: cyan;
+    }
+
+    #cartCount {
+      background: red;
+      padding: 2px 6px;
+      border-radius: 50%;
+      font-size: 14px;
+    }
+
+    #productList {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .product {
+      background: rgba(0, 0, 0, 0.7);
+      border: 1px solid cyan;
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 0 10px cyan;
+      transition: 0.3s;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .product:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px cyan;
+    }
+
+    button {
+      background: cyan;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #00bcd4;
+      color: #000;
+    }
+
+    .popup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+    }
+
+    .popup.active {
+      display: flex;
+    }
+
+    .popup-content {
+      background: #111;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 0 25px cyan;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+    }
+
+    .notif {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: lime;
+      color: black;
+      padding: 10px 20px;
+      border-radius: 10px;
+      display: none;
+      font-weight: bold;
+      z-index: 3000;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+      background: rgba(0, 0, 0, 0.9);
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌌 TYETA MARKET</h1>
+    <button id="cartBtn">🛒 <span id="cartCount">0</span></button>
+  </header>
+
+  <main id="productList"></main>
+
+  <div id="cartPopup" class="popup">
+    <div class="popup-content">
+      <h2>Keranjang</h2>
+      <ul id="cartItems"></ul>
+      <h3>Total: Rp <span id="cartTotal">0</span></h3>
+      <button id="checkoutBtn">Checkout via WhatsApp</button>
+      <button id="closeCart">Tutup</button>
+    </div>
+  </div>
+
+  <div id="notif" class="notif">✅ Produk berhasil ditambahkan!</div>
+
+  <footer>
+    <h3>Metode Pembayaran 💳</h3>
+    <ul style="list-style:none;padding:0;">
+      <li>DANA: <strong>089603266259</strong> A.N JUN***</li>
+      <li>GoPay: <strong>08993360673</strong> A.N RADITYA</li>
+      <li>Sea Bank: <strong>901658360604</strong> A.N JUNTORO</li>
+      <li>QRIS: <a href="https://drive.google.com/file/d/1tSwawWO9hDp4GHPDuYJSbe1_85g6naER/view?usp=drivesdk" target="_blank" style="color:cyan;">Klik untuk QRIS</a></li>
+    </ul>
+    <p>© 2025 Tyeta Market</p>
+  </footer>
+
+  <script>
+    const products = [
+      { name: "🚀 Panel Pterodactyl 1GB", price: 1000 },
+      { name: "🚀 Panel Pterodactyl 2GB", price: 1750 },
+      { name: "🚀 Panel Pterodactyl 3GB", price: 2500 },
+      { name: "🚀 Panel Pterodactyl 4GB", price: 3250 },
+      { name: "🚀 Panel Pterodactyl 5GB", price: 4000 },
+      { name: "🚀 Panel Pterodactyl 6GB", price: 4750 },
+      { name: "🚀 Panel Pterodactyl 7GB", price: 5500 },
+      { name: "🚀 Panel Pterodactyl 8GB", price: 6250 },
+      { name: "🚀 Panel Pterodactyl 9GB", price: 7000 },
+      { name: "🚀 Panel Pterodactyl 10GB", price: 7750 },
+      { name: "💫 Panel Unlimited", price: 9990 },
+      { name: "🎨 Aplikasi Edit Logo JB", price: 2499 },
+      { name: "📱 Aplikasi Auto Save Kontak", price: 2750 },
+    ];
+
+    const productList = document.getElementById("productList");
+    const cartBtn = document.getElementById("cartBtn");
+    const cartPopup = document.getElementById("cartPopup");
+    const cartItems = document.getElementById("cartItems");
+    const cartTotal = document.getElementById("cartTotal");
+    const notif = document.getElementById("notif");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+    const closeCart = document.getElementById("closeCart");
+    const cartCount = document.getElementById("cartCount");
+
+    let cart = [];
+
+    products.forEach((p, i) => {
+      const div = document.createElement("div");
+      div.className = "product";
+      div.innerHTML = `
+        <h3>${p.name}</h3>
+        <p>Rp ${p.price.toLocaleString()}</p>
+        <button onclick="addToCart(${i}, this)">Tambah</button>
+      `;
+      productList.appendChild(div);
+    });
+
+    window.addToCart = (index, btn) => {
+      const product = products[index];
+      cart.push(product);
+      updateCart();
+
+      const cartIcon = cartBtn.getBoundingClientRect();
+      const clone = btn.parentElement.cloneNode(true);
+      clone.style.position = "fixed";
+      const rect = btn.parentElement.getBoundingClientRect();
+      clone.style.left = rect.left + "px";
+      clone.style.top = rect.top + "px";
+      clone.style.width = rect.width + "px";
+      clone.style.transition = "all 1s ease-in-out";
+      clone.style.zIndex = 9999;
+      document.body.appendChild(clone);
+
+      setTimeout(() => {
+        clone.style.left = cartIcon.left + "px";
+        clone.style.top = cartIcon.top + "px";
+        clone.style.opacity = 0;
+        clone.style.transform = "scale(0.1)";
+      }, 10);
+
+      setTimeout(() => clone.remove(), 1000);
+
+      notif.style.display = "block";
+      setTimeout(() => (notif.style.display = "none"), 2000);
+    };
+
+    function updateCart() {
+      cartItems.innerHTML = "";
+      let total = 0;
+      cart.forEach((item, i) => {
+        total += item.price;
+        const li = document.createElement("li");
+        li.textContent = `${item.name} - Rp ${item.price.toLocaleString()}`;
+        cartItems.appendChild(li);
+      });
+      cartTotal.textContent = total.toLocaleString();
+      cartCount.textContent = cart.length;
+    }
+
+    cartBtn.onclick = () => cartPopup.classList.add("active");
+    closeCart.onclick = () => cartPopup.classList.remove("active");
+
+    checkoutBtn.onclick = () => {
+      if (cart.length === 0) {
+        alert("Keranjang masih kosong!");
+        return;
+      }
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      const productNames = cart.map((p) => p.name).join(", ");
+      const trxId = new Date().toISOString().replace(/[-T:\\.Z]/g, "").slice(0, 14);
+
+      const message = `Hai admin TYETA, ini ID TRX ku dan bukti pembayaran:%0A%0A🧾 ID TRX: ${trxId}%0A🛍️ Produk: ${productNames}%0A💰 Total: Rp ${total.toLocaleString()}`;
+      const url = `https://wa.me/6289603266259?text=${message}`;
+      window.open(url, "_blank");
+    };
+  </script>
+</body>
+</html>
